@@ -1,0 +1,26 @@
+services:
+  nanobot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: nanobot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+    # No ports needed — bot uses outbound HTTPS to Telegram API
+    # ports:
+    #   - "3000:3000"
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "node dist/src/index.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
